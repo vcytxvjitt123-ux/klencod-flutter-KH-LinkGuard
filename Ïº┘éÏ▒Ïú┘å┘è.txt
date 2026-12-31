@@ -1,0 +1,34 @@
+KH LinkGuard — ملفات إعادة البناء
+
+محتويات المجلد:
+1) main.dart       كود واجهة Flutter والاتصال بالخادم وحفظ آخر 30 فحصاً.
+2) worker.js       خادم Cloudflare Worker الذي يتصل فعلياً بـ VirusTotal API v3.
+3) pubspec.yaml    حزم Flutter المطلوبة.
+
+مهم قبل التشغيل:
+- هذا المشروع لا يبدأ الفحص الحقيقي حتى تنشر worker.js على Cloudflare وتضيف VT_API_KEY كـ Secret.
+- لا تكتب مفتاح VirusTotal داخل main.dart أو GitHub أو ترسله في المحادثة.
+- بعد نشر Worker، انسخ عنوانه واستبدل قيمة backendBaseUrl في أعلى main.dart.
+- أضف اعتماديات pubspec.yaml إلى مشروعك ثم نفذ Pub get.
+- إذا طلب Gradle رفع Android minSdk بسبب shared_preferences، اجعله 24 أو أعلى.
+
+نشر الخادم من الهاتف عبر متصفح Cloudflare:
+1. افتح https://dash.cloudflare.com/ وسجّل الدخول.
+2. ادخل Workers & Pages ثم Create ثم أنشئ Worker جديداً.
+3. افتح Edit code، واحذف كود المثال، ثم الصق محتوى worker.js واحفظ/انشر Deploy.
+4. افتح Worker > Settings > Variables and Secrets > Add.
+5. اختر النوع Secret، واكتب الاسم VT_API_KEY، ثم الصق مفتاح VirusTotal في قيمة السر واضغط Deploy.
+6. افتح رابط Worker مع /health في المتصفح. يجب أن يظهر JSON فيه ok: true.
+7. انسخ عنوان Worker الأساسي (دون /health) وضعه بدلاً من https://YOUR-WORKER-NAME.workers.dev في main.dart.
+
+إعداد Flutter:
+1. استبدل lib/main.dart بمحتوى main.dart.
+2. حدّث pubspec.yaml بالاعتماديات الواردة هنا (لا تمسح إعدادات مشروعك الأخرى إذا كانت لديك إضافات خاصة؛ أضف الحزمتين فقط).
+3. نفّذ Pub get.
+4. أنشئ APK وجرب الرابط على جهازك.
+
+تنبيهات:
+- مفتاح VirusTotal يبقى في Secret داخل Cloudflare، ولا يوضع في APK.
+- الواجهة تُرسل الرابط إلى VirusTotal العام؛ لا ترسل روابط خاصة أو سرية أو روابط استعادة كلمات المرور.
+- الحد الافتراضي الموثق لواجهة VirusTotal العامة هو 4 طلبات في الدقيقة. أضف حماية Rate Limiting في Cloudflare قبل نشر التطبيق للناس.
+- لا تعتبر عدم وجود كشف ضماناً بأن الرابط آمن 100%.
